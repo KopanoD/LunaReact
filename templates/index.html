@@ -1,0 +1,2307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>LunaReact - Wellness & Learning</title>
+  <style>
+    :root {
+      --purple: #7C3AED;
+      --purple-light: #F3E8FF;
+      --teal: #0D9488;
+      --teal-light: #CCFBF1;
+      --white: #FFFFFF;
+      --bg: #F8FAFC;
+      --slate: #1E293B;
+      --slate-muted: #64748B;
+      --crimson: #DC2626;
+      --crimson-light: #FEE2E2;
+      --amber: #D97706;
+      --amber-light: #FEF3C7;
+      --orange: #EA580C;
+      --orange-light: #FFEDD5;
+      --border: #E2E8F0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--slate);
+      line-height: 1.5;
+      padding-bottom: 72px;
+      user-select: none;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .logo-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 8px;
+      touch-action: none;
+    }
+    .logo-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--purple-light);
+      color: var(--purple);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .progress-ring {
+      position: absolute;
+      top: -2px;
+      left: -2px;
+      width: 36px;
+      height: 36px;
+      transform: rotate(-90deg);
+      pointer-events: none;
+    }
+    .progress-ring circle {
+      fill: none;
+      stroke: var(--purple);
+      stroke-width: 2.5;
+      stroke-dasharray: 100;
+      stroke-dashoffset: 100;
+      transition: stroke-dashoffset 0.1s linear;
+    }
+    .logo-text { font-weight: 700; font-size: 0.95rem; color: var(--slate); line-height: 1.1; }
+    .logo-sub { font-size: 0.68rem; color: var(--teal); font-weight: 600; display: block; }
+
+    .header-actions { display: flex; align-items: center; gap: 6px; }
+    .guard-pill {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      background: var(--teal-light);
+      color: var(--teal);
+      border: 1px solid var(--teal);
+      border-radius: 99px;
+      padding: 3px 8px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .guard-pill.active { display: inline-flex; }
+    .guard-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--teal);
+      animation: pulse 1.2s infinite;
+    }
+
+    .lang-select {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--slate);
+      font-size: 0.78rem;
+      padding: 5px 6px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+    .btn-quick-exit {
+      background: var(--crimson);
+      color: var(--white);
+      border: none;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      box-shadow: 0 1px 3px rgba(220,38,38,0.3);
+    }
+
+    main { max-width: 680px; margin: 0 auto; padding: 14px 16px; min-height: 75vh; }
+    .screen { display: none; animation: fadeIn 0.2s ease; }
+    .screen.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* NON-BLOCKING MINIMIZABLE SPEAKER PERMISSION BANNER */
+    .perm-banner {
+      background: var(--white);
+      border: 1.5px solid var(--purple);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 14px rgba(124, 58, 237, 0.08);
+    }
+    .perm-banner-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .perm-min-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--slate);
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .perm-actions-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .perm-mini-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 12px;
+      margin-bottom: 12px;
+      font-size: 0.78rem;
+      color: var(--slate);
+    }
+    .perm-mini-bar.active { display: flex; }
+
+    .hero {
+      background: linear-gradient(135deg, var(--purple-light), var(--teal-light));
+      border-radius: 16px;
+      padding: 20px 18px;
+      margin-bottom: 18px;
+    }
+    .hero h1 { font-size: 1.5rem; color: var(--slate); margin-bottom: 6px; }
+    .hero p { font-size: 0.9rem; color: var(--slate-muted); margin-bottom: 14px; }
+
+    .search-box {
+      display: flex;
+      background: var(--white);
+      border-radius: 10px;
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      align-items: center;
+      gap: 8px;
+    }
+    .search-box input {
+      border: none;
+      outline: none;
+      width: 100%;
+      font-size: 0.92rem;
+      color: var(--slate);
+      background: transparent;
+    }
+    .voice-btn {
+      background: var(--purple-light);
+      color: var(--purple);
+      border: none;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .voice-btn.listening { background: var(--teal); color: var(--white); animation: pulse 1.2s infinite; }
+    @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.55; } 100% { opacity: 1; } }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px; }
+    .cat-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 8px;
+      text-align: center;
+      cursor: pointer;
+    }
+    .cat-card.selected { border-color: var(--purple); background: var(--purple-light); }
+    .cat-icon {
+      width: 34px; height: 34px; margin: 0 auto 6px;
+      border-radius: 8px; display: flex; align-items: center; justify-content: center;
+    }
+    .cat-title { font-size: 0.8rem; font-weight: 700; }
+
+    .sec-title { font-size: 1.05rem; font-weight: 700; margin: 18px 0 10px; display: flex; align-items: center; justify-content: space-between; }
+
+    .card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .lesson-card { cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .badge {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: var(--teal-light);
+      color: var(--teal);
+      margin-bottom: 4px;
+    }
+    .lesson-card h3 { font-size: 0.98rem; margin-bottom: 3px; }
+    .lesson-card p { font-size: 0.82rem; color: var(--slate-muted); }
+
+    .myth-card {
+      background: var(--white);
+      border: 2px solid var(--purple-light);
+      border-radius: 14px;
+      padding: 18px;
+      cursor: pointer;
+      min-height: 150px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .myth-card.flipped { background: var(--teal-light); border-color: var(--teal); }
+    .myth-tag { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: var(--purple); }
+    .myth-card.flipped .myth-tag { color: var(--teal); }
+    .myth-text { font-size: 0.98rem; font-weight: 600; margin: 10px 0; }
+    .myth-controls { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn-primary { background: var(--purple); color: var(--white); width: 100%; }
+    .btn-teal { background: var(--teal); color: var(--white); }
+    .btn-outline { background: var(--white); border: 1px solid var(--border); color: var(--slate); }
+    .btn-danger { background: var(--crimson); color: var(--white); width: 100%; }
+    .btn-sm { padding: 6px 10px; font-size: 0.76rem; border-radius: 7px; }
+
+    .quiz-opt {
+      width: 100%;
+      text-align: left;
+      background: var(--white);
+      border: 1.5px solid var(--border);
+      padding: 12px;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      font-weight: 500;
+      color: var(--slate);
+    }
+    .quiz-opt.safe { border-color: var(--teal); background: var(--teal-light); }
+    .quiz-opt.risky { border-color: var(--amber); background: var(--amber-light); }
+    .feedback-box { padding: 14px; border-radius: 10px; margin-top: 12px; font-size: 0.88rem; background: var(--bg); border: 1px solid var(--border); }
+
+    /* CHATBOT */
+    .chip-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .chat-chip {
+      background: var(--white);
+      border: 1px solid var(--purple);
+      color: var(--purple);
+      border-radius: 99px;
+      padding: 6px 11px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .chat-log {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 12px;
+      max-height: 52vh;
+      overflow-y: auto;
+      padding-right: 2px;
+      user-select: text;
+    }
+    .chat-msg {
+      max-width: 92%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      font-size: 0.88rem;
+      line-height: 1.45;
+    }
+    .chat-msg.user {
+      align-self: flex-end;
+      background: var(--purple);
+      color: var(--white);
+      border-bottom-right-radius: 4px;
+    }
+    .chat-msg.bot {
+      align-self: flex-start;
+      background: var(--white);
+      border: 1px solid var(--border);
+      color: var(--slate);
+      border-bottom-left-radius: 4px;
+      width: 100%;
+    }
+    .chat-steps {
+      margin: 8px 0 10px 18px;
+      font-size: 0.84rem;
+      display: grid;
+      gap: 4px;
+    }
+    .chat-helplines {
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+      margin-top: 8px;
+      display: grid;
+      gap: 6px;
+    }
+    .chat-hl-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg);
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+    }
+    .chat-input-bar {
+      display: flex;
+      gap: 8px;
+      background: var(--white);
+      border: 1px solid var(--border);
+      padding: 8px;
+      border-radius: 12px;
+    }
+    .chat-input-bar input {
+      flex: 1;
+      border: none;
+      outline: none;
+      font-size: 0.9rem;
+      color: var(--slate);
+      background: transparent;
+    }
+
+    .sos-banner {
+      background: var(--crimson);
+      color: var(--white);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .sos-nav {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .sos-tab {
+      background: var(--white);
+      border: 1px solid var(--border);
+      padding: 8px 4px;
+      border-radius: 8px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      text-align: center;
+      cursor: pointer;
+      color: var(--slate);
+    }
+    .sos-tab.active { background: var(--slate); color: var(--white); border-color: var(--slate); }
+
+    .urgency-pill {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+    .urg-critical, .urg-Critical { background: var(--crimson-light); color: var(--crimson); }
+    .urg-high, .urg-High { background: var(--orange-light); color: var(--orange); }
+    .urg-medium, .urg-Moderate { background: var(--amber-light); color: var(--amber); }
+    .urg-low { background: var(--teal-light); color: var(--teal); }
+
+    .form-group { margin-bottom: 10px; }
+    .form-group label { display: block; font-size: 0.78rem; font-weight: 700; margin-bottom: 4px; color: var(--slate); }
+    .form-control {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.88rem;
+      background: var(--white);
+      color: var(--slate);
+      font-family: inherit;
+    }
+
+    .safeword-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg);
+    }
+
+    .guard-box {
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+      background: var(--white);
+    }
+    .guard-box.armed {
+      border-color: var(--teal);
+      background: #F0FDFA;
+    }
+    .mic-meter {
+      height: 8px;
+      background: var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+    .mic-meter-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--teal), var(--amber), var(--crimson));
+      transition: width 0.08s linear;
+    }
+    .transcript-bar {
+      font-size: 0.78rem;
+      color: var(--slate-muted);
+      background: var(--bg);
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-top: 8px;
+      min-height: 36px;
+    }
+
+    .sandbox-box {
+      background: #F0FDFA;
+      border: 1px solid #99F6E4;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.78rem;
+      color: var(--slate);
+      margin-top: 6px;
+    }
+
+    .receipt-box {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin: 14px auto 0;
+      max-width: 350px;
+      text-align: left;
+      font-size: 0.78rem;
+      color: #CBD5E1;
+      line-height: 1.5;
+    }
+
+    #fakeCallOverlay, #emergencyDispatchOverlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 100;
+      background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+      color: var(--white);
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 40px 24px;
+      text-align: center;
+      overflow-y: auto;
+    }
+    #fakeCallOverlay.active, #emergencyDispatchOverlay.active { display: flex; }
+    #emergencyDispatchOverlay {
+      background: linear-gradient(180deg, #7f1d1d 0%, #0f172a 100%);
+      z-index: 120;
+    }
+    .caller-avatar {
+      width: 90px; height: 90px; border-radius: 50%;
+      background: var(--teal); display: flex; align-items: center; justify-content: center;
+      font-size: 2rem; font-weight: 700; margin: 0 auto 16px;
+      box-shadow: 0 0 0 12px rgba(13,148,136,0.2);
+      animation: pulse 1.5s infinite;
+    }
+    .dispatch-countdown {
+      width: 104px; height: 104px; border-radius: 50%;
+      border: 4px solid var(--crimson-light);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2.1rem; font-weight: 800;
+      margin: 14px auto;
+      background: rgba(220, 38, 38, 0.35);
+    }
+    .dispatch-countdown.connected {
+      border-color: var(--teal-light);
+      background: rgba(13, 148, 136, 0.45);
+      font-size: 1.05rem;
+    }
+
+    .call-actions {
+      display: flex;
+      gap: 36px;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      max-width: 320px;
+    }
+    .call-circle-btn {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      border: none;
+      color: var(--white);
+      font-weight: 700;
+      font-size: 0.78rem;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+    .call-decline { background: var(--crimson); }
+    .call-answer { background: var(--teal); }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 60px;
+      background: var(--white);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 40;
+    }
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--slate-muted);
+      font-size: 0.72rem;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+    .nav-btn.active { color: var(--purple); }
+    .muted-text { font-size: 0.84rem; color: var(--slate-muted); }
+    .helpline-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .helpline-row:last-child { border-bottom: none; }
+    .checkbox-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--slate);
+      margin: 10px 0;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo-wrap" id="logoTrigger" title="Hold 1.2s for Safety Tools">
+      <div class="logo-icon">
+        <svg class="progress-ring" viewBox="0 0 36 36">
+          <circle id="ringCircle" cx="18" cy="18" r="16"></circle>
+        </svg>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"></path>
+        </svg>
+      </div>
+      <div>
+        <span class="logo-text">LunaReact</span>
+        <span class="logo-sub" id="hdrSub">Wellness & Learning</span>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button class="guard-pill" id="headerGuardPill" type="button" title="Voice Guard is listening">
+        <span class="guard-dot"></span>
+        <span>Guard On</span>
+      </button>
+      <select class="lang-select" id="langSelect" aria-label="Language">
+        <option value="en">EN</option>
+        <option value="zu">isiZulu</option>
+        <option value="xh">isiXhosa</option>
+      </select>
+      <button class="btn-quick-exit" id="quickExitBtn" type="button">
+        <span>Quick Exit</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- NON-BLOCKING, MINIMIZABLE SPEAKER & MICROPHONE PERMISSION BAR -->
+    <div id="speakerBannerFull" class="perm-banner">
+      <div class="perm-banner-head">
+        <span class="badge" style="margin-bottom:0;">Emergency Speaker & AI Sandbox</span>
+        <button class="perm-min-btn" type="button" onclick="minimizeSpeakerBanner()">&ndash; Minimize</button>
+      </div>
+      <p class="muted-text" style="font-size:0.82rem;">
+        Allow device <strong>speakers</strong> for emergency call alerts.
+      </p>
+      <div class="sandbox-box">
+        <strong>Sandboxed Agent:</strong> Zero access to contacts, GPS, camera, or files—only approved in-app numbers (including <strong>0679534796</strong>).
+      </div>
+      <div class="perm-actions-row">
+        <button class="btn btn-primary btn-sm" type="button" onclick="handleSpeakerChoice(true, true)">
+          Allow Speakers & Mic
+        </button>
+        <button class="btn btn-teal btn-sm" type="button" onclick="handleSpeakerChoice(true, false)">
+          Speakers Only
+        </button>
+      </div>
+    </div>
+
+    <div id="speakerBannerMini" class="perm-mini-bar">
+      <span id="speakerMiniText">Speaker audio: Silent / Minimized</span>
+      <button class="perm-min-btn" type="button" onclick="expandSpeakerBanner()">Expand</button>
+    </div>
+
+    <!-- SCREEN 1: HOME / LEARN -->
+    <section class="screen active" id="screen-home">
+      <div class="hero">
+        <h1 id="heroTitle">Your Daily Wellness Space</h1>
+        <p id="heroSub">Private, bite-sized lessons on health, boundaries, and personal confidence.</p>
+        <div class="search-box">
+          <input type="text" id="searchInput" placeholder="Search lessons (e.g. boundaries, sleep, safety)..." />
+          <button class="voice-btn" id="voiceBtn" type="button">Voice</button>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="cat-card" data-cat="Wellness">
+          <div class="cat-icon" style="background: var(--purple-light); color: var(--purple);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+          </div>
+          <div class="cat-title">Wellness</div>
+        </div>
+        <div class="cat-card" data-cat="Boundaries">
+          <div class="cat-icon" style="background: var(--teal-light); color: var(--teal);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <div class="cat-title">Boundaries</div>
+        </div>
+        <div class="cat-card" data-cat="Safety">
+          <div class="cat-icon" style="background: var(--amber-light); color: var(--amber);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          </div>
+          <div class="cat-title">Digital Safety</div>
+        </div>
+      </div>
+
+      <div class="sec-title">
+        <span id="lessonsHeading">Featured Lessons</span>
+        <button class="btn btn-outline btn-sm" id="resetFilterBtn" type="button" style="display:none;">Show All</button>
+      </div>
+      <div id="lessonsList"></div>
+
+      <div class="sec-title">
+        <span>Myth vs. Fact</span>
+        <span class="muted-text" id="mythCounter">1 / 4</span>
+      </div>
+      <div class="myth-card" id="mythCard">
+        <div>
+          <span class="myth-tag" id="mythTag">MYTH — TAP TO CHECK</span>
+          <div class="myth-text" id="mythText"></div>
+        </div>
+        <div class="myth-controls">
+          <button class="btn btn-outline btn-sm" id="prevMythBtn" type="button">Prev</button>
+          <span class="muted-text" style="font-size:0.75rem;">Tap card to flip</span>
+          <button class="btn btn-outline btn-sm" id="nextMythBtn" type="button">Next</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: LESSON DETAIL -->
+    <section class="screen" id="screen-lesson">
+      <button class="btn btn-outline btn-sm" id="backHomeBtn" type="button" style="margin-bottom:12px;">Back to Lessons</button>
+      <div class="card">
+        <span class="badge" id="lessonDetailBadge"></span>
+        <h2 id="lessonDetailTitle" style="margin-bottom:10px; font-size:1.25rem;"></h2>
+        <div id="lessonDetailBody" style="font-size:0.93rem; color:var(--slate); display:grid; gap:10px;"></div>
+      </div>
+      <div class="card" id="lessonScenarioBox"></div>
+    </section>
+
+    <!-- SCREEN 3: CHECK-IN QUIZ -->
+    <section class="screen" id="screen-quiz">
+      <div class="hero" style="margin-bottom:14px;">
+        <h1 style="font-size:1.3rem;">Relationship & Boundary Check-In</h1>
+        <p style="margin-bottom:0;">Reflect privately on everyday situations. Nothing you select is ever saved.</p>
+      </div>
+      <div id="quizContainer"></div>
+    </section>
+
+    <!-- SCREEN 4: GUIDANCE CHATBOT -->
+    <section class="screen" id="screen-chat">
+      <div class="hero" style="margin-bottom:12px;">
+        <h1 style="font-size:1.3rem;">Support & Guidance Chatbot</h1>
+        <p style="margin-bottom:0;">Ask how to handle verbal abuse, controlling behaviour, stress, or urgent incidents—get safe steps and verified helplines privately.</p>
+      </div>
+
+      <div class="chip-wrap" id="chatQuickChips">
+        <button class="chat-chip" type="button" data-prompt="Someone is verbally abusing and yelling at me. How do I handle it?">Verbal Abuse</button>
+        <button class="chat-chip" type="button" data-prompt="My partner controls my phone and money">Controlling Behaviour</button>
+        <button class="chat-chip" type="button" data-prompt="I am having anxiety and panic">Stress / Panic</button>
+        <button class="chat-chip" type="button" data-prompt="Someone threatened to hit me and I need shelter">Physical Threat</button>
+      </div>
+
+      <div class="chat-log" id="chatLog"></div>
+
+      <div class="chat-input-bar">
+        <input type="text" id="chatInput" placeholder="Describe the situation (e.g. verbal abuse, insults, threats)..." />
+        <button class="btn btn-teal btn-sm" id="chatSendBtn" type="button">Send</button>
+      </div>
+    </section>
+
+    <!-- SCREEN 5: PRIVACY & AI AGENT SANDBOX -->
+    <section class="screen" id="screen-privacy">
+      <div class="card">
+        <span class="badge">Zero-Footprint & Sandboxed AI</span>
+        <h2 style="font-size:1.15rem; margin-bottom:8px;">Strict Device & Number Sandbox</h2>
+        <p class="muted-text" style="margin-bottom:10px;">
+          The LunaReact AI voice agent and chatbot are sandboxed via HTTP <code>Permissions-Policy</code> and a server-side number allowlist. They have <strong>no access</strong> to your phone contacts, camera, GPS location, files, or SMS.
+        </p>
+        <div class="sandbox-box" id="privacySandboxStatus">
+          <div><strong>Speaker Permission:</strong> <span id="speakerPermStatusText">Waiting</span></div>
+          <div><strong>Allowed Numbers Scope:</strong> Strictly locked to in-app numbers (including <strong>0679534796</strong>)</div>
+        </div>
+        <button class="btn btn-primary" id="openSosDirectBtn" type="button">Open Discreet Safety Tools</button>
+      </div>
+      <div class="card">
+        <h3 style="font-size:0.98rem; margin-bottom:6px;">Quick Safety Tip</h3>
+        <p class="muted-text">
+          Hold the <strong>LunaReact</strong> moon icon at the top-left for 1.2 seconds anytime to open Safety Tools & Voice Safewords.
+        </p>
+      </div>
+    </section>
+
+    <!-- SCREEN 6: DISCREET SOS & SAFETY HUB -->
+    <section class="screen" id="screen-sos">
+      <div class="sos-banner">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <strong style="font-size:1.05rem;">Safety & Support Hub</strong>
+          <button class="btn btn-outline btn-sm" id="exitSosBtn" type="button" style="border:none;">Back to Wellness</button>
+        </div>
+        <p style="font-size:0.83rem; margin-top:6px; opacity:0.95;">
+          Set up hands-free voice safewords or call designated emergency support immediately.
+        </p>
+      </div>
+
+      <div class="sos-nav">
+        <button class="sos-tab active" data-sostab="help" type="button">Helplines</button>
+        <button class="sos-tab" data-sostab="safewords" type="button">Safewords</button>
+        <button class="sos-tab" data-sostab="plan" type="button">Safety Plan</button>
+        <button class="sos-tab" data-sostab="fakecall" type="button">Fake Call</button>
+      </div>
+
+      <!-- SOS TAB 1: HELPLINES -->
+      <div id="sos-tab-help">
+        <div class="card" style="border-color: var(--purple);">
+          <div style="margin-bottom:8px;"><span class="badge" style="background:var(--purple-light); color:var(--purple);">Primary In-App Emergency Line</span></div>
+          <div class="helpline-row">
+            <div>
+              <strong>Designated Emergency Contact</strong>
+              <div class="muted-text">Direct authorized emergency line</div>
+            </div>
+            <a class="btn btn-primary btn-sm" style="width:auto;" href="tel:0679534796">Call 0679534796</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="margin-bottom:8px;"><span class="urgency-pill urg-critical">Level 4: Critical / Rape / Life Danger</span></div>
+          <div class="helpline-row">
+            <div>
+              <strong>SAPS Emergency Police</strong>
+              <div class="muted-text">24/7 Police Response (South Africa)</div>
+            </div>
+            <a class="btn btn-danger btn-sm" style="width:auto;" href="tel:10111">Call 10111</a>
+          </div>
+          <div class="helpline-row">
+            <div>
+              <strong>Mobile Emergency</strong>
+              <div class="muted-text">Works from any mobile network</div>
+            </div>
+            <a class="btn btn-danger btn-sm" style="width:auto;" href="tel:112">Call 112</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="margin-bottom:8px;"><span class="urgency-pill urg-high">Level 3: High Risk / Physical Abuse & Shelter</span></div>
+          <div class="helpline-row">
+            <div>
+              <strong>National Shelter Helpline</strong>
+              <div class="muted-text">24/7 emergency shelter & escape support</div>
+            </div>
+            <a class="btn btn-teal btn-sm" href="tel:0800001005">0800 001 005</a>
+          </div>
+          <div class="helpline-row">
+            <div>
+              <strong>Childline South Africa</strong>
+              <div class="muted-text">Toll-free 24/7 support for youth</div>
+            </div>
+            <a class="btn btn-teal btn-sm" href="tel:116">Call 116</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="margin-bottom:8px;"><span class="urgency-pill urg-medium">Level 2: Medium Risk / Threats & Control</span></div>
+          <div class="helpline-row">
+            <div>
+              <strong>GBV Command Centre</strong>
+              <div class="muted-text">Free 24/7 counselling & USSD *120*7867#</div>
+            </div>
+            <a class="btn btn-outline btn-sm" href="tel:0800428428">0800 428 428</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="margin-bottom:8px;"><span class="urgency-pill urg-low">Level 1: Low Risk / Verbal & Emotional Abuse</span></div>
+          <div class="helpline-row">
+            <div>
+              <strong>Lifeline South Africa</strong>
+              <div class="muted-text">Confidential trauma & emotional counselling</div>
+            </div>
+            <a class="btn btn-outline btn-sm" href="tel:0861322322">0861 322 322</a>
+          </div>
+          <div class="helpline-row">
+            <div>
+              <strong>SADAG Suicide Crisis Line</strong>
+              <div class="muted-text">24/7 mental health crisis support</div>
+            </div>
+            <a class="btn btn-outline btn-sm" href="tel:0800567567">0800 567 567</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- SOS TAB 2: VOICE SAFEWORD REGISTRATION & HANDS-FREE GUARD -->
+      <div id="sos-tab-safewords" style="display:none;">
+        <div class="guard-box" id="voiceGuardBox">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+            <strong style="font-size:1rem;">Hands-Free Voice Guard</strong>
+            <span class="urgency-pill urg-low" id="guardStatusBadge">OFF</span>
+          </div>
+          <p class="muted-text" style="margin-bottom:8px;">
+            Shout your safeword when you cannot reach your phone. The sandboxed AI agent solely calls approved in-app numbers (defaulting to <strong>0679534796</strong>) and uses your speakers.
+          </p>
+          <div id="backendCapBadge" class="muted-text" style="font-size:0.75rem; margin-bottom:10px;">
+            Checking dispatch server...
+          </div>
+
+          <div class="form-group">
+            <label for="dispatchDelaySelect">When Safeword Is Heard</label>
+            <select class="form-control" id="dispatchDelaySelect">
+              <option value="2">2-second countdown then place call</option>
+              <option value="0">Immediate dispatch (0s delay)</option>
+            </select>
+          </div>
+
+          <label class="checkbox-row">
+            <input type="checkbox" id="demoModeToggle" checked />
+            <span><strong>Route All Calls to Designated Line (0679534796)</strong> — Protects public 10111 during live demos while placing real/dialer calls to 0679534796</span>
+          </label>
+
+          <label class="checkbox-row">
+            <input type="checkbox" id="autoDeviceDialToggle" checked />
+            <span><strong>Launch Device Dialer (tel:)</strong> — Automatically open phone dialer for 0679534796 when triggered on mobile</span>
+          </label>
+
+          <label class="checkbox-row">
+            <input type="checkbox" id="screamSpikeToggle" checked />
+            <span><strong>Offline Scream Backup</strong> — Trigger Level 4 Critical call if a loud sustained shout/scream is detected</span>
+          </label>
+
+          <button class="btn btn-teal" id="toggleVoiceGuardBtn" type="button" style="width:100%;">
+            Start Hands-Free Voice Guard
+          </button>
+
+          <div class="mic-meter" title="Live Microphone Level">
+            <div class="mic-meter-fill" id="micLevelFill"></div>
+          </div>
+
+          <div class="transcript-bar" id="voiceTranscriptBar">
+            Microphone idle. Arm Voice Guard above to listen hands-free.
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="font-size:1rem; margin-bottom:8px;">Register a Safeword (Sandbox Allowlist Locked)</h3>
+          <p class="muted-text" style="margin-bottom:10px;">
+            For security, destination numbers are locked strictly to approved numbers inside LunaReact.
+          </p>
+          <div class="form-group">
+            <label for="swUrgencySelect">1. Abuse Type & Urgency Level</label>
+            <select class="form-control" id="swUrgencySelect">
+              <option value="low">Level 1 — Low Risk: Verbal / Emotional Abuse</option>
+              <option value="medium">Level 2 — Medium Risk: Physical Threats / Intimidation</option>
+              <option value="high">Level 3 — High Risk: Physical Abuse / Need Shelter</option>
+              <option value="critical">Level 4 — Critical: Sexual Assault / Rape / Life Danger</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="swPhraseInput">2. Your Safeword or Short Phrase</label>
+            <input class="form-control" id="swPhraseInput" type="text" placeholder="e.g. blue umbrella" />
+          </div>
+          <div class="form-group">
+            <label for="swAllowedSelect">3. Approved In-App Destination Number (Sandbox Locked)</label>
+            <select class="form-control" id="swAllowedSelect">
+              <option value="0679534796">0679534796 — Designated Emergency Line (Primary)</option>
+              <option value="0861322322">0861 322 322 — Lifeline South Africa</option>
+              <option value="0800428428">0800 428 428 — GBV Command Centre</option>
+              <option value="0800001005">0800 001 005 — National Shelter Helpline</option>
+              <option value="10111">10111 — SAPS Emergency Police</option>
+              <option value="112">112 — Mobile Emergency</option>
+              <option value="116">116 — Childline South Africa</option>
+              <option value="0800567567">0800 567 567 — SADAG Suicide Crisis Line</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" id="saveSafewordBtn" type="button">Save Safeword in Active Memory</button>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <h3 style="font-size:0.98rem;">Registered Safewords (<span id="swCount">0</span>)</h3>
+            <button class="btn btn-outline btn-sm" id="clearSafewordsBtn" type="button">Wipe All</button>
+          </div>
+          <div id="safewordsList"></div>
+
+          <div style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border);">
+            <label style="display:block; font-size:0.78rem; font-weight:700; margin-bottom:6px;">
+              Simulate Spoken Phrase (Test Call to 0679534796)
+            </label>
+            <div style="display:flex; gap:6px;">
+              <input class="form-control" id="testPhraseInput" type="text" placeholder="Type e.g. blackout or yellow tea..." />
+              <button class="btn btn-outline btn-sm" id="testPhraseBtn" type="button">Trigger</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SOS TAB 3: VOLATILE SAFETY PLAN -->
+      <div id="sos-tab-plan" style="display:none;">
+        <div class="card">
+          <p class="muted-text" style="margin-bottom:10px;">
+            Notes here stay only in active memory and vanish when you close or Quick Exit.
+          </p>
+          <div class="form-group">
+            <label for="safePersonInput">Trusted Person / Contact</label>
+            <input class="form-control" id="safePersonInput" type="text" placeholder="Name & phone number" />
+          </div>
+          <div class="form-group">
+            <label for="safePlaceInput">Safe Place to Go</label>
+            <input class="form-control" id="safePlaceInput" type="text" placeholder="Friend's home, clinic, community centre" />
+          </div>
+          <div class="form-group">
+            <label for="safeBagInput">Essentials Checklist</label>
+            <textarea class="form-control" id="safeBagInput" rows="3" placeholder="ID, bank card, keys, medication, charger..."></textarea>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-outline" id="wipePlanBtn" type="button" style="flex:1;">Wipe Fields</button>
+            <button class="btn btn-teal" id="downloadPlanBtn" type="button" style="flex:1;">Save .txt Copy</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SOS TAB 4: FAKE CALL -->
+      <div id="sos-tab-fakecall" style="display:none;">
+        <div class="card">
+          <h3 style="font-size:1rem; margin-bottom:6px;">Simulate an Incoming Call</h3>
+          <p class="muted-text" style="margin-bottom:12px;">
+            Use this if you need a polite excuse to step away from an uncomfortable situation.
+          </p>
+          <div class="form-group">
+            <label for="callerNameInput">Caller Name</label>
+            <input class="form-control" id="callerNameInput" type="text" value="Mom" />
+          </div>
+          <div class="form-group">
+            <label for="callerDelaySelect">Ring After</label>
+            <select class="form-control" id="callerDelaySelect">
+              <option value="0">Immediately</option>
+              <option value="3000">3 seconds</option>
+              <option value="5000">5 seconds</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" id="startFakeCallBtn" type="button">Trigger Fake Call</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-screen="home" type="button">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+      <span id="navLearn">Learn</span>
+    </button>
+    <button class="nav-btn" data-screen="quiz" type="button">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      <span id="navCheckin">Check-In</span>
+    </button>
+    <button class="nav-btn" data-screen="chat" type="button">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <span id="navChat">Chat</span>
+    </button>
+    <button class="nav-btn" data-screen="privacy" type="button">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      <span id="navPrivacy">Privacy</span>
+    </button>
+  </nav>
+
+  <!-- FAKE CALL OVERLAY -->
+  <div id="fakeCallOverlay">
+    <div>
+      <div class="caller-avatar" id="fakeCallerInitial">M</div>
+      <h2 id="fakeCallerDisplay" style="font-size:1.7rem; margin-bottom:6px;">Mom</h2>
+      <p id="fakeCallStatus" style="color:#94A3B8; font-size:0.95rem;">Incoming Mobile Call...</p>
+    </div>
+
+    <div class="call-actions" id="fakeCallControls">
+      <button class="call-circle-btn call-decline" id="declineCallBtn" type="button">Decline</button>
+      <button class="call-circle-btn call-answer" id="answerCallBtn" type="button">Answer</button>
+    </div>
+  </div>
+
+  <!-- EMERGENCY SAFEWORD DISPATCH OVERLAY -->
+  <div id="emergencyDispatchOverlay">
+    <div style="width:100%;">
+      <span class="urgency-pill urg-critical" id="dispatchUrgencyBadge" style="font-size:0.82rem; padding:5px 12px;">CRITICAL EMERGENCY</span>
+      <h2 style="font-size:1.5rem; margin:12px 0 4px;" id="dispatchHeadline">Safeword Detected</h2>
+      <p id="dispatchSubtext" style="color:#FCA5A5; font-size:0.92rem;"></p>
+
+      <div class="dispatch-countdown" id="dispatchCountdownCircle">2</div>
+
+      <p style="font-size:0.88rem; color:#E2E8F0; max-width:340px; margin:0 auto;">
+        Calling <strong id="dispatchTargetName">Designated Emergency Line</strong> (<strong id="dispatchTargetNum">0679534796</strong>)
+      </p>
+
+      <div class="receipt-box" id="dispatchReceiptBox" style="display:none;"></div>
+    </div>
+
+    <div style="width:100%; max-width:340px; display:grid; gap:10px; margin-top:16px;">
+      <a class="btn btn-danger" id="dispatchCallNowLink" href="tel:0679534796" style="padding:13px; font-size:1rem;">
+        CALL 0679534796 NOW
+      </a>
+      <button class="btn btn-outline" id="cancelDispatchBtn" type="button" style="background:rgba(255,255,255,0.12); color:#fff; border-color:rgba(255,255,255,0.3);">
+        End / Cancel Dispatch
+      </button>
+    </div>
+  </div>
+
+  <script>
+    var speakerPermitted = false;
+    var dispatchAudioCtx = null;
+
+    function minimizeSpeakerBanner() {
+      var full = document.getElementById("speakerBannerFull");
+      var mini = document.getElementById("speakerBannerMini");
+      if (full) full.style.display = "none";
+      if (mini) mini.classList.add("active");
+    }
+
+    function expandSpeakerBanner() {
+      var full = document.getElementById("speakerBannerFull");
+      var mini = document.getElementById("speakerBannerMini");
+      if (full) full.style.display = "block";
+      if (mini) mini.classList.remove("active");
+    }
+
+    function handleSpeakerChoice(enableSpeakers, alsoArmMic) {
+      speakerPermitted = !!enableSpeakers;
+      var statusEl = document.getElementById("speakerPermStatusText");
+      var miniText = document.getElementById("speakerMiniText");
+
+      if (statusEl) {
+        statusEl.textContent = speakerPermitted
+          ? "Granted (Emergency Audio Ready)"
+          : "Silent Mode (Speakers Muted)";
+      }
+      if (miniText) {
+        miniText.textContent = speakerPermitted
+          ? "Speakers Enabled • Sandboxed (0679534796)"
+          : "Speaker audio: Silent / Minimized";
+      }
+
+      minimizeSpeakerBanner();
+
+      if (speakerPermitted) {
+        try {
+          var AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            if (!dispatchAudioCtx) dispatchAudioCtx = new AudioCtx();
+            if (dispatchAudioCtx.state === "suspended") {
+              dispatchAudioCtx.resume().catch(function () {});
+            }
+            var osc = dispatchAudioCtx.createOscillator();
+            var gain = dispatchAudioCtx.createGain();
+            osc.type = "sine";
+            osc.frequency.value = 523.25;
+            gain.gain.setValueAtTime(0.05, dispatchAudioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, dispatchAudioCtx.currentTime + 0.18);
+            osc.connect(gain);
+            gain.connect(dispatchAudioCtx.destination);
+            osc.start();
+            osc.stop(dispatchAudioCtx.currentTime + 0.18);
+          }
+        } catch (e) {}
+      }
+
+      if (alsoArmMic && typeof startVoiceGuard === "function") {
+        try { startVoiceGuard(); } catch (e) {}
+      }
+    }
+
+    const APPROVED_NUMBERS = {
+      "0679534796": "Designated Emergency Line",
+      "0861322322": "Lifeline South Africa",
+      "0800428428": "GBV Command Centre",
+      "0800001005": "National Shelter Helpline",
+      "10111": "SAPS Emergency Police",
+      "112": "Mobile Emergency",
+      "116": "Childline South Africa",
+      "0800567567": "SADAG Suicide Crisis Line"
+    };
+
+    const TRANSLATIONS = {
+      en: {
+        hdrSub: "Wellness & Learning",
+        heroTitle: "Your Daily Wellness Space",
+        heroSub: "Private, bite-sized lessons on health, boundaries, and personal confidence.",
+        searchPlaceholder: "Search lessons (e.g. boundaries, sleep, safety)...",
+        lessonsHeading: "Featured Lessons",
+        navLearn: "Learn",
+        navCheckin: "Check-In",
+        navChat: "Chat",
+        navPrivacy: "Privacy"
+      },
+      zu: {
+        hdrSub: "Impilo Nokufunda",
+        heroTitle: "Indawo Yakho Yempilo",
+        heroSub: "Izifundo ezifushane eziyimfihlo ngempilo, imingcele, nokuzethemba.",
+        searchPlaceholder: "Sesha izifundo...",
+        lessonsHeading: "Izifundo Ezivelele",
+        navLearn: "Funda",
+        navCheckin: "Hlola",
+        navChat: "Xoxa",
+        navPrivacy: "Imfihlo"
+      },
+      xh: {
+        hdrSub: "Impilo Nokufunda",
+        heroTitle: "Indawo Yakho Yempilo",
+        heroSub: "Izifundo ezimfutshane eziyimfihlo ngempilo, imida, nokuzithemba.",
+        searchPlaceholder: "Khangela izifundo...",
+        lessonsHeading: "Izifundo Eziphambili",
+        navLearn: "Funda",
+        navCheckin: "Hlola",
+        navChat: "Thetha",
+        navPrivacy: "Imfihlo"
+      }
+    };
+
+    const URGENCY_LEVELS = {
+      low: { rank: 1, badge: "Level 1: Low Risk (Verbal / Emotional)", shortLabel: "Low Risk — Verbal Abuse", pillClass: "urg-low" },
+      medium: { rank: 2, badge: "Level 2: Medium Risk (Threats / Control)", shortLabel: "Medium Risk — Threats / Harassment", pillClass: "urg-medium" },
+      high: { rank: 3, badge: "Level 3: High Risk (Physical Abuse / Shelter)", shortLabel: "High Risk — Physical Abuse", pillClass: "urg-high" },
+      critical: { rank: 4, badge: "Level 4: Critical (Rape / Life-Threatening)", shortLabel: "Critical — Rape / Severe Assault", pillClass: "urg-critical" }
+    };
+
+    const LESSONS = [
+      {
+        id: 1,
+        category: "Boundaries",
+        title: "Setting Healthy Digital & Personal Boundaries",
+        summary: "Recognising respect vs. control in messages, passwords, and daily check-ins.",
+        body: [
+          "Healthy relationships allow space, privacy, and independent friendships. Demanding passwords, tracking your live location without consent, or checking your phone to 'prove trust' is a sign of control, not care.",
+          "You have the right to say no to constant check-ins or sharing private photos. A respectful partner listens when you set a boundary without guilt-tripping or anger."
+        ],
+        question: "Someone asks for your phone PIN 'because couples shouldn't have secrets.' What is a healthy response?",
+        options: [
+          { text: "Share it immediately so they don't get upset.", safe: false, feedback: "Giving in out of fear of anger can reinforce controlling behaviour." },
+          { text: "Explain calmly that privacy and trust can exist together.", safe: true, feedback: "Healthy choice! Trust means respecting each other's personal space." }
+        ]
+      },
+      {
+        id: 2,
+        category: "Wellness",
+        title: "Calming Your Nervous System Under Stress",
+        summary: "Simple 60-second grounding techniques when feeling overwhelmed.",
+        body: [
+          "When stress spikes, your heart rate rises and thinking clearly feels harder. Slow breathing signals safety to your body.",
+          "Try box breathing: inhale for 4 seconds, hold for 4 seconds, exhale slowly for 6 seconds. Notice 3 things you can see and 2 things you can feel."
+        ],
+        question: "Which habit helps reset stress quickly in a tense moment?",
+        options: [
+          { text: "Longer, slower exhales and grounding your senses.", safe: true, feedback: "Correct! Longer exhales activate your body's calming response." },
+          { text: "Holding your breath and rushing into a heated reply.", safe: false, feedback: "Pausing first protects your clarity and emotional energy." }
+        ]
+      },
+      {
+        id: 3,
+        category: "Safety",
+        title: "Protecting Your Accounts & Location",
+        summary: "Quick steps to lock down social media, PINs, and shared devices.",
+        body: [
+          "Review connected devices on WhatsApp, Google, and social apps regularly. Enable two-factor authentication (2FA) using an authenticator app or private SIM.",
+          "If someone knows your passwords, change them from a safe device and review location-sharing settings on Maps and social platforms."
+        ],
+        question: "What is the safest first step if you suspect someone is reading your messages?",
+        options: [
+          { text: "Check linked devices and change your password on a secure device.", safe: true, feedback: "Yes! Checking active sessions stops silent access immediately." },
+          { text: "Reuse the same password with one extra symbol.", safe: false, feedback: "Use a completely new, unique password so it cannot be guessed." }
+        ]
+      }
+    ];
+
+    const MYTHS = [
+      {
+        myth: "Jealousy and constant checking up prove someone really loves you.",
+        fact: "Fact: Care respects your freedom. Constant monitoring, isolating you from friends, or controlling your clothes is a warning sign, not love."
+      },
+      {
+        myth: "Once you say yes once, you aren't allowed to change your mind.",
+        fact: "Fact: Consent is ongoing and reversible at any moment. You can change your mind at any time and deserve to be heard."
+      },
+      {
+        myth: "Abuse only counts if it leaves physical bruises.",
+        fact: "Fact: Emotional, verbal, digital, and financial control (taking money, insults, threats) are real forms of harm and deserve support."
+      },
+      {
+        myth: "Asking for help means you have failed on your own.",
+        fact: "Fact: Reaching out to a trusted friend, counsellor, or helpline is a practical step toward safety and clarity."
+      }
+    ];
+
+    const QUIZ_ITEMS = [
+      {
+        prompt: "Scenario 1: A partner gets angry whenever you spend time with your family or friends.",
+        options: [
+          { text: "Warning sign: Isolation is often used to reduce your support system.", safe: true },
+          { text: "Normal: Partners should only rely on each other.", safe: false }
+        ],
+        feedback: "Supportive relationships encourage healthy friendships and family ties."
+      },
+      {
+        prompt: "Scenario 2: You feel anxious before opening texts because you're worried about their mood.",
+        options: [
+          { text: "Worth paying attention to: Walking on eggshells is a sign of an unsafe dynamic.", safe: true },
+          { text: "Ignore it: Everyone feels scared of their partner sometimes.", safe: false }
+        ],
+        feedback: "You deserve to feel calm, respected, and safe in daily communication."
+      }
+    ];
+
+    let selectedCategory = null;
+    let searchQuery = "";
+    let mythIdx = 0;
+    let mythFlipped = false;
+
+    let safewords = [
+      { id: 1, urgency: "low", phrase: "yellow tea", name: "Designated Emergency Line", number: "0679534796" },
+      { id: 2, urgency: "medium", phrase: "blue umbrella", name: "Designated Emergency Line", number: "0679534796" },
+      { id: 3, urgency: "high", phrase: "red luggage", name: "Designated Emergency Line", number: "0679534796" },
+      { id: 4, urgency: "critical", phrase: "blackout", name: "Designated Emergency Line", number: "0679534796" }
+    ];
+    let nextSwId = 5;
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function showScreen(name) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      const target = document.getElementById("screen-" + name);
+      if (target) target.classList.add("active");
+
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.screen === name);
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderLessons() {
+      const list = document.getElementById("lessonsList");
+      const resetBtn = document.getElementById("resetFilterBtn");
+      const filtered = LESSONS.filter(l => {
+        const matchesCat = !selectedCategory || l.category === selectedCategory;
+        const q = searchQuery.trim().toLowerCase();
+        const matchesSearch = !q || l.title.toLowerCase().includes(q) || l.summary.toLowerCase().includes(q) || l.category.toLowerCase().includes(q);
+        return matchesCat && matchesSearch;
+      });
+
+      resetBtn.style.display = (selectedCategory || searchQuery.trim()) ? "inline-flex" : "none";
+
+      if (!filtered.length) {
+        list.innerHTML = `<div class="card"><p class="muted-text">No lessons match your search. Try another word or reset filters.</p></div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(l => `
+        <div class="card lesson-card" onclick="openLesson(${l.id})">
+          <div>
+            <span class="badge">${l.category}</span>
+            <h3>${l.title}</h3>
+            <p>${l.summary}</p>
+          </div>
+          <span style="color:var(--purple); font-weight:700;">&rarr;</span>
+        </div>
+      `).join("");
+    }
+
+    function openLesson(id) {
+      const lesson = LESSONS.find(l => l.id === id);
+      if (!lesson) return;
+      document.getElementById("lessonDetailBadge").textContent = lesson.category;
+      document.getElementById("lessonDetailTitle").textContent = lesson.title;
+      document.getElementById("lessonDetailBody").innerHTML = lesson.body.map(p => `<p>${p}</p>`).join("");
+
+      const box = document.getElementById("lessonScenarioBox");
+      box.innerHTML = `
+        <h3 style="font-size:1rem; margin-bottom:8px;">Quick Reflection</h3>
+        <p style="font-size:0.9rem; margin-bottom:10px;">${lesson.question}</p>
+        <div id="lessonOpts">
+          ${lesson.options.map((opt, idx) => `
+            <button class="quiz-opt" type="button" onclick="answerLessonOpt(${lesson.id}, ${idx}, this)">${opt.text}</button>
+          `).join("")}
+        </div>
+        <div id="lessonFeedback"></div>
+      `;
+      showScreen("lesson");
+    }
+
+    function answerLessonOpt(lessonId, optIdx, btn) {
+      const lesson = LESSONS.find(l => l.id === lessonId);
+      const opt = lesson.options[optIdx];
+      document.querySelectorAll("#lessonOpts .quiz-opt").forEach(b => b.classList.remove("safe", "risky"));
+      btn.classList.add(opt.safe ? "safe" : "risky");
+      document.getElementById("lessonFeedback").innerHTML = `<div class="feedback-box">${opt.feedback}</div>`;
+    }
+
+    function renderMyth() {
+      const item = MYTHS[mythIdx];
+      const card = document.getElementById("mythCard");
+      const tag = document.getElementById("mythTag");
+      const text = document.getElementById("mythText");
+      card.classList.toggle("flipped", mythFlipped);
+      tag.textContent = mythFlipped ? "FACT" : "MYTH — TAP TO CHECK";
+      text.textContent = mythFlipped ? item.fact : item.myth;
+      document.getElementById("mythCounter").textContent = `${mythIdx + 1} / ${MYTHS.length}`;
+    }
+
+    function renderQuiz() {
+      const container = document.getElementById("quizContainer");
+      container.innerHTML = QUIZ_ITEMS.map((q, qIdx) => `
+        <div class="card">
+          <p style="font-weight:700; font-size:0.94rem; margin-bottom:10px;">${q.prompt}</p>
+          ${q.options.map((o, oIdx) => `
+            <button class="quiz-opt" type="button" onclick="selectQuizOpt(${qIdx}, ${oIdx}, this)">${o.text}</button>
+          `).join("")}
+          <div id="quiz-fb-${qIdx}"></div>
+        </div>
+      `).join("");
+    }
+
+    function selectQuizOpt(qIdx, oIdx, btn) {
+      const item = QUIZ_ITEMS[qIdx];
+      const opt = item.options[oIdx];
+      const parent = btn.parentElement;
+      parent.querySelectorAll(".quiz-opt").forEach(b => b.classList.remove("safe", "risky"));
+      btn.classList.add(opt.safe ? "safe" : "risky");
+      document.getElementById(`quiz-fb-${qIdx}`).innerHTML = `<div class="feedback-box">${item.feedback}</div>`;
+    }
+
+    // ---------- SUPPORT & GUIDANCE CHATBOT ----------
+    function appendUserBubble(text) {
+      const log = document.getElementById("chatLog");
+      const div = document.createElement("div");
+      div.className = "chat-msg user";
+      div.textContent = text;
+      log.appendChild(div);
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function appendBotBubble(data) {
+      const log = document.getElementById("chatLog");
+      const meta = URGENCY_LEVELS[data.urgency] || URGENCY_LEVELS.low;
+      const div = document.createElement("div");
+      div.className = "chat-msg bot";
+
+      const stepsHtml = (data.steps || []).map(s => `<li>${escapeHtml(s)}</li>`).join("");
+      const helplinesHtml = (data.helplines || []).map(h => `
+        <div class="chat-hl-item">
+          <div>
+            <strong>${escapeHtml(h.name)}</strong>
+            <div class="muted-text" style="font-size:0.75rem;">${escapeHtml(h.display)}</div>
+          </div>
+          <a class="btn btn-teal btn-sm" href="tel:${escapeHtml(h.number)}">Call ${escapeHtml(h.number)}</a>
+        </div>
+      `).join("");
+
+      const sosBtnHtml = data.can_trigger_sos
+        ? `<button class="btn btn-danger btn-sm" type="button" style="margin-top:8px;" onclick="triggerUrgentFromChat('${escapeHtml(data.urgency || "high")}')">Open Emergency Dispatch (0679534796)</button>`
+        : "";
+
+      div.innerHTML = `
+        <span class="urgency-pill ${meta.pillClass}">${escapeHtml(data.urgency_label || "Guidance")}</span>
+        <h4 style="font-size:0.95rem; margin:6px 0 4px;">${escapeHtml(data.title || "Support Guidance")}</h4>
+        <p style="margin-bottom:6px;">${escapeHtml(data.reply || "")}</p>
+        <strong style="font-size:0.8rem;">How to handle this:</strong>
+        <ul class="chat-steps">${stepsHtml}</ul>
+        <div class="chat-helplines">
+          <strong style="font-size:0.8rem;">Relevant Helpline Contacts:</strong>
+          ${helplinesHtml}
+        </div>
+        ${sosBtnHtml}
+      `;
+      log.appendChild(div);
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function triggerUrgentFromChat(urgency) {
+      const sw = safewords.find(s => s.urgency === urgency) || {
+        urgency: urgency,
+        phrase: "Chatbot Urgent Escalation",
+        name: APPROVED_NUMBERS["0679534796"],
+        number: "0679534796"
+      };
+      triggerEmergencyDispatch(sw, "Urgent Support Requested");
+    }
+
+    function initChatWelcome() {
+      const log = document.getElementById("chatLog");
+      log.innerHTML = "";
+      appendBotBubble({
+        urgency: "low",
+        urgency_label: "Private Guidance Assistant",
+        title: "Welcome to LunaReact Support Chat",
+        reply: "Ask me how to handle verbal abuse, insults, controlling behaviour, stress, or urgent situations. I will give you safe steps and the exact helplines for your situation.",
+        steps: [
+          "Tap a quick topic above or type your own question below.",
+          "Nothing typed here is stored—everything clears on refresh or Quick Exit."
+        ],
+        helplines: [
+          { name: "Lifeline South Africa", display: "0861 322 322", number: "0861322322" },
+          { name: "GBV Command Centre", display: "0800 428 428", number: "0800428428" },
+          { name: "Designated Emergency Line", display: "0679534796", number: "0679534796" }
+        ],
+        can_trigger_sos: false
+      });
+    }
+
+    async function sendChatMessage(rawText) {
+      const input = document.getElementById("chatInput");
+      const msg = (rawText !== undefined ? rawText : input.value).trim();
+      if (!msg) return;
+      if (rawText === undefined) input.value = "";
+
+      appendUserBubble(msg);
+
+      try {
+        const res = await fetch("/api/chatbot", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: msg })
+        });
+        const data = await res.json();
+        appendBotBubble(data);
+      } catch (e) {
+        appendBotBubble({
+          urgency: "low",
+          urgency_label: "Level 1 — Offline Guidance",
+          title: "Handling Verbal or Emotional Incidents",
+          reply: "Step away safely, keep your response brief, and avoid escalating an angry argument.",
+          steps: [
+            "Move to a calm or open space if someone is yelling or insulting you.",
+            "Call Lifeline (0861 322 322) or the GBV Command Centre (0800 428 428) for confidential counselling."
+          ],
+          helplines: [
+            { name: "Lifeline South Africa", display: "0861 322 322", number: "0861322322" },
+            { name: "GBV Command Centre", display: "0800 428 428", number: "0800428428" },
+            { name: "Designated Emergency Line", display: "0679534796", number: "0679534796" }
+          ],
+          can_trigger_sos: false
+        });
+      }
+    }
+
+    document.getElementById("chatSendBtn").addEventListener("click", () => sendChatMessage());
+    document.getElementById("chatInput").addEventListener("keydown", e => {
+      if (e.key === "Enter") sendChatMessage();
+    });
+    document.querySelectorAll(".chat-chip").forEach(chip => {
+      chip.addEventListener("click", () => sendChatMessage(chip.dataset.prompt));
+    });
+
+    // ---------- SERVER CAPABILITIES ----------
+    async function loadCapabilities() {
+      const el = document.getElementById("backendCapBadge");
+      try {
+        const res = await fetch("/api/capabilities");
+        const data = await res.json();
+        el.innerHTML = data.twilio_enabled
+          ? `Server Sandbox: <strong style="color:var(--teal);">Live Twilio Calling Active (Allowlist Locked)</strong>`
+          : `Server Sandbox: <strong>Flask Dispatch + Device Dialer Active (Allowlist Locked to App Numbers)</strong>`;
+      } catch (e) {
+        el.textContent = "Server Status: Local Sandbox Mode";
+      }
+    }
+
+    // ---------- VOICE SAFEWORD SYSTEM ----------
+    function renderSafewords() {
+      const container = document.getElementById("safewordsList");
+      document.getElementById("swCount").textContent = safewords.length;
+
+      if (!safewords.length) {
+        container.innerHTML = `<p class="muted-text">No safewords registered yet. Add one above.</p>`;
+        return;
+      }
+
+      const sorted = [...safewords].sort((a, b) => URGENCY_LEVELS[b.urgency].rank - URGENCY_LEVELS[a.urgency].rank);
+      container.innerHTML = sorted.map(sw => {
+        const meta = URGENCY_LEVELS[sw.urgency];
+        return `
+          <div class="safeword-item">
+            <div>
+              <span class="urgency-pill ${meta.pillClass}">${meta.shortLabel}</span>
+              <div style="font-weight:700; font-size:0.95rem; margin-top:4px;">"${escapeHtml(sw.phrase)}"</div>
+              <div class="muted-text" style="font-size:0.78rem;">Calls: ${escapeHtml(sw.name)} (${escapeHtml(sw.number)})</div>
+            </div>
+            <button class="btn btn-outline btn-sm" type="button" onclick="deleteSafeword(${sw.id})">Remove</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function deleteSafeword(id) {
+      safewords = safewords.filter(s => s.id !== id);
+      renderSafewords();
+    }
+
+    document.getElementById("saveSafewordBtn").addEventListener("click", () => {
+      const urgency = document.getElementById("swUrgencySelect").value;
+      const phrase = document.getElementById("swPhraseInput").value.trim().toLowerCase();
+      const number = document.getElementById("swAllowedSelect").value;
+
+      if (!APPROVED_NUMBERS[number]) {
+        alert("Security block: Selected number is not in the approved in-app allowlist.");
+        return;
+      }
+      if (!phrase || phrase.length < 2) {
+        alert("Please enter a safeword or short phrase (at least 2 characters).");
+        return;
+      }
+
+      safewords.push({
+        id: nextSwId++,
+        urgency,
+        phrase,
+        name: APPROVED_NUMBERS[number],
+        number
+      });
+      document.getElementById("swPhraseInput").value = "";
+      renderSafewords();
+    });
+
+    document.getElementById("clearSafewordsBtn").addEventListener("click", () => {
+      safewords = [];
+      renderSafewords();
+    });
+
+    function normalizeSpeech(txt) {
+      return String(txt || "").toLowerCase().replace(/[^\w\s]/g, " ").replace(/\s+/g, " ").trim();
+    }
+
+    function findMatchingSafeword(spokenText) {
+      const cleanSpoken = normalizeSpeech(spokenText);
+      if (!cleanSpoken || !safewords.length) return null;
+
+      const matches = safewords.filter(sw => {
+        const cleanPhrase = normalizeSpeech(sw.phrase);
+        if (!cleanPhrase) return false;
+        const paddedSpoken = " " + cleanSpoken + " ";
+        const paddedPhrase = " " + cleanPhrase + " ";
+        return paddedSpoken.includes(paddedPhrase) || cleanSpoken.includes(cleanPhrase);
+      });
+
+      if (!matches.length) return null;
+      matches.sort((a, b) => URGENCY_LEVELS[b.urgency].rank - URGENCY_LEVELS[a.urgency].rank);
+      return matches[0];
+    }
+
+    // ---------- EMERGENCY DISPATCH + AUDIBLE SPEAKER RINGBACK ----------
+    let dispatchTimer = null;
+    let ringbackTimer = null;
+    let connectedCallTimer = null;
+    let dispatchActive = false;
+
+    function playRingbackTone() {
+      if (!speakerPermitted) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!dispatchAudioCtx) dispatchAudioCtx = new AudioCtx();
+        if (dispatchAudioCtx.state === "suspended") dispatchAudioCtx.resume().catch(() => {});
+        const now = dispatchAudioCtx.currentTime;
+        [440, 480].forEach(freq => {
+          const osc = dispatchAudioCtx.createOscillator();
+          const gain = dispatchAudioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.07, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.85);
+          osc.connect(gain);
+          gain.connect(dispatchAudioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.85);
+        });
+      } catch (e) {}
+    }
+
+    function speakDemoDispatcher(targetName, targetNumber, meta) {
+      if (!speakerPermitted) return;
+      try {
+        if (!("speechSynthesis" in window)) return;
+        window.speechSynthesis.cancel();
+        const msg = new SpeechSynthesisUtterance(
+          `Emergency call connected to ${targetName}, ${targetNumber}. ${meta.shortLabel} alert transmitted.`
+        );
+        msg.rate = 1.0;
+        window.speechSynthesis.speak(msg);
+      } catch (e) {}
+    }
+
+    async function executeBackendDispatch(sw) {
+      const meta = URGENCY_LEVELS[sw.urgency];
+      const demoMode = document.getElementById("demoModeToggle").checked;
+      const autoDeviceDial = document.getElementById("autoDeviceDialToggle").checked;
+      const effectiveNumber = demoMode ? "0679534796" : sw.number;
+      const effectiveName = demoMode ? APPROVED_NUMBERS["0679534796"] : sw.name;
+
+      const circle = document.getElementById("dispatchCountdownCircle");
+      const receiptBox = document.getElementById("dispatchReceiptBox");
+      const callLink = document.getElementById("dispatchCallNowLink");
+
+      document.getElementById("dispatchTargetName").textContent = effectiveName;
+      document.getElementById("dispatchTargetNum").textContent = effectiveNumber;
+      callLink.href = "tel:" + effectiveNumber;
+      callLink.textContent = `CALL ${effectiveNumber} NOW`;
+
+      circle.classList.add("connected");
+      circle.textContent = "DIALING";
+
+      playRingbackTone();
+      ringbackTimer = setInterval(playRingbackTone, 1700);
+
+      let data = null;
+      try {
+        const res = await fetch("/api/sos-dispatch", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            safeword: sw.phrase,
+            urgency: sw.urgency,
+            destination_number: effectiveNumber,
+            demo_mode: demoMode,
+            speaker_permitted: speakerPermitted
+          })
+        });
+        data = await res.json();
+      } catch (e) {
+        data = {
+          ok: true,
+          dispatch_id: "LOCAL-OFFLINE",
+          mode: "BROWSER_FALLBACK",
+          routed_number: effectiveNumber,
+          message: "Offline fallback triggered."
+        };
+      }
+
+      if (!dispatchActive) return;
+
+      receiptBox.style.display = "block";
+      receiptBox.innerHTML = `
+        <div><strong>Dispatch ID:</strong> ${escapeHtml(data.dispatch_id || "N/A")}</div>
+        <div><strong>Mode:</strong> ${escapeHtml(data.mode || "SIMULATED")}</div>
+        <div><strong>Number Dialed:</strong> ${escapeHtml(data.routed_number || effectiveNumber)}</div>
+        <div><strong>Speaker Audio:</strong> ${speakerPermitted ? "Permitted & Active" : "Muted"}</div>
+        <div><strong>Status:</strong> ${escapeHtml(data.message || "Dispatched")}</div>
+      `;
+
+      setTimeout(() => {
+        if (!dispatchActive) return;
+        clearInterval(ringbackTimer);
+        ringbackTimer = null;
+
+        let secs = 0;
+        circle.textContent = "00:00";
+        speakDemoDispatcher(effectiveName, effectiveNumber, meta);
+        connectedCallTimer = setInterval(() => {
+          secs++;
+          const m = String(Math.floor(secs / 60)).padStart(2, "0");
+          const s = String(secs % 60).padStart(2, "0");
+          circle.textContent = `${m}:${s}`;
+        }, 1000);
+      }, 3200);
+
+      if (autoDeviceDial && data.mode !== "LIVE_CARRIER_CALL") {
+        window.location.href = "tel:" + effectiveNumber;
+      }
+    }
+
+    function triggerEmergencyDispatch(sw, reasonText) {
+      if (dispatchActive) return;
+      dispatchActive = true;
+
+      const meta = URGENCY_LEVELS[sw.urgency];
+      const delaySecs = parseInt(document.getElementById("dispatchDelaySelect").value, 10);
+      const demoMode = document.getElementById("demoModeToggle").checked;
+      const effectiveNumber = demoMode ? "0679534796" : sw.number;
+      const effectiveName = demoMode ? APPROVED_NUMBERS["0679534796"] : sw.name;
+
+      const overlay = document.getElementById("emergencyDispatchOverlay");
+      const badge = document.getElementById("dispatchUrgencyBadge");
+      const headline = document.getElementById("dispatchHeadline");
+      const subtext = document.getElementById("dispatchSubtext");
+      const circle = document.getElementById("dispatchCountdownCircle");
+      const callLink = document.getElementById("dispatchCallNowLink");
+      const receiptBox = document.getElementById("dispatchReceiptBox");
+
+      circle.classList.remove("connected");
+      receiptBox.style.display = "none";
+      receiptBox.innerHTML = "";
+
+      badge.className = "urgency-pill " + meta.pillClass;
+      badge.textContent = meta.badge;
+      headline.textContent = reasonText || `Safeword "${sw.phrase}" Heard`;
+      subtext.textContent = meta.shortLabel;
+      document.getElementById("dispatchTargetName").textContent = effectiveName;
+      document.getElementById("dispatchTargetNum").textContent = effectiveNumber;
+      callLink.href = "tel:" + effectiveNumber;
+      callLink.textContent = `CALL ${effectiveNumber} NOW`;
+
+      overlay.classList.add("active");
+
+      if (delaySecs <= 0) {
+        executeBackendDispatch(sw);
+        return;
+      }
+
+      let remaining = delaySecs;
+      circle.textContent = remaining;
+      dispatchTimer = setInterval(() => {
+        remaining--;
+        if (remaining <= 0) {
+          clearInterval(dispatchTimer);
+          dispatchTimer = null;
+          executeBackendDispatch(sw);
+        } else {
+          circle.textContent = remaining;
+        }
+      }, 1000);
+    }
+
+    function cancelEmergencyDispatch() {
+      clearInterval(dispatchTimer);
+      clearInterval(ringbackTimer);
+      clearInterval(connectedCallTimer);
+      dispatchTimer = null;
+      ringbackTimer = null;
+      connectedCallTimer = null;
+      dispatchActive = false;
+      try { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); } catch (e) {}
+      document.getElementById("emergencyDispatchOverlay").classList.remove("active");
+    }
+
+    document.getElementById("cancelDispatchBtn").addEventListener("click", cancelEmergencyDispatch);
+
+    document.getElementById("testPhraseBtn").addEventListener("click", () => {
+      const testTxt = document.getElementById("testPhraseInput").value;
+      const hit = findMatchingSafeword(testTxt);
+      if (!hit) {
+        alert("No registered safeword matched that phrase. Try 'yellow tea', 'blue umbrella', 'red luggage', or 'blackout'.");
+        return;
+      }
+      triggerEmergencyDispatch(hit, `Voice Trigger: "${hit.phrase}"`);
+    });
+
+    // ---------- CONTINUOUS VOICE GUARD + LIVE VOLUME METER ----------
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let voiceGuardActive = false;
+    let guardRecognition = null;
+    let wakeLockObj = null;
+    let micAudioCtx = null;
+    let micStream = null;
+    let micRaf = null;
+    let screamHighStart = 0;
+
+    async function requestScreenWakeLock() {
+      try {
+        if ("wakeLock" in navigator) {
+          wakeLockObj = await navigator.wakeLock.request("screen");
+        }
+      } catch (e) {}
+    }
+
+    function releaseScreenWakeLock() {
+      try {
+        if (wakeLockObj) {
+          wakeLockObj.release();
+          wakeLockObj = null;
+        }
+      } catch (e) {}
+    }
+
+    async function startMicMonitor() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        document.getElementById("voiceTranscriptBar").textContent =
+          "Microphone blocked on insecure URL. Open http://127.0.0.1:5000 in Chrome/Edge to enable Voice Guard.";
+        return;
+      }
+      try {
+        micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        micAudioCtx = new AudioCtx();
+        const source = micAudioCtx.createMediaStreamSource(micStream);
+        const analyser = micAudioCtx.createAnalyser();
+        analyser.fftSize = 512;
+        source.connect(analyser);
+
+        const data = new Uint8Array(analyser.frequencyBinCount);
+        const meterFill = document.getElementById("micLevelFill");
+
+        const loop = () => {
+          if (!voiceGuardActive) return;
+          analyser.getByteTimeDomainData(data);
+          let peak = 0;
+          for (let i = 0; i < data.length; i++) {
+            const v = Math.abs(data[i] - 128) / 128;
+            if (v > peak) peak = v;
+          }
+          meterFill.style.width = Math.min(100, Math.round(peak * 170)) + "%";
+
+          if (document.getElementById("screamSpikeToggle").checked && !dispatchActive) {
+            const now = performance.now();
+            if (peak > 0.72) {
+              if (!screamHighStart) screamHighStart = now;
+              if (now - screamHighStart > 650) {
+                screamHighStart = 0;
+                const criticalSw = safewords.find(s => s.urgency === "critical") || {
+                  urgency: "critical",
+                  phrase: "Loud Scream Spike",
+                  name: APPROVED_NUMBERS["0679534796"],
+                  number: "0679534796"
+                };
+                triggerEmergencyDispatch(criticalSw, "Loud Scream Detected");
+              }
+            } else {
+              screamHighStart = 0;
+            }
+          }
+          micRaf = requestAnimationFrame(loop);
+        };
+        micRaf = requestAnimationFrame(loop);
+      } catch (e) {}
+    }
+
+    function stopMicMonitor() {
+      if (micRaf) cancelAnimationFrame(micRaf);
+      micRaf = null;
+      screamHighStart = 0;
+      document.getElementById("micLevelFill").style.width = "0%";
+      if (micStream) {
+        micStream.getTracks().forEach(t => t.stop());
+        micStream = null;
+      }
+      if (micAudioCtx) {
+        try { micAudioCtx.close(); } catch (e) {}
+        micAudioCtx = null;
+      }
+    }
+
+    function updateGuardUI() {
+      const box = document.getElementById("voiceGuardBox");
+      const badge = document.getElementById("guardStatusBadge");
+      const btn = document.getElementById("toggleVoiceGuardBtn");
+      const pill = document.getElementById("headerGuardPill");
+
+      box.classList.toggle("armed", voiceGuardActive);
+      pill.classList.toggle("active", voiceGuardActive);
+      badge.textContent = voiceGuardActive ? "ARMED" : "OFF";
+      badge.className = "urgency-pill " + (voiceGuardActive ? "urg-low" : "urg-medium");
+      btn.textContent = voiceGuardActive ? "Stop Hands-Free Voice Guard" : "Start Hands-Free Voice Guard";
+      btn.className = "btn " + (voiceGuardActive ? "btn-danger" : "btn-teal");
+    }
+
+    function startVoiceGuardRecognition() {
+      if (!SpeechRec) {
+        document.getElementById("voiceTranscriptBar").textContent =
+          "SpeechRecognition unsupported in this browser (use Chrome/Edge at http://127.0.0.1:5000). Scream backup & Simulator still work.";
+        return;
+      }
+      guardRecognition = new SpeechRec();
+      guardRecognition.lang = "en-ZA";
+      guardRecognition.continuous = true;
+      guardRecognition.interimResults = true;
+
+      guardRecognition.onresult = ev => {
+        let latest = "";
+        for (let i = ev.resultIndex; i < ev.results.length; i++) {
+          latest += " " + ev.results[i][0].transcript;
+        }
+        document.getElementById("voiceTranscriptBar").textContent = "Listening: \"" + latest.trim() + "\"";
+
+        if (!dispatchActive) {
+          const hit = findMatchingSafeword(latest);
+          if (hit) {
+            triggerEmergencyDispatch(hit, `Safeword "${hit.phrase}" Heard`);
+          }
+        }
+      };
+
+      guardRecognition.onerror = ev => {
+        const bar = document.getElementById("voiceTranscriptBar");
+        if (ev.error === "not-allowed" || ev.error === "service-not-allowed") {
+          bar.textContent = "Microphone permission denied. Please allow mic access at http://127.0.0.1:5000.";
+          stopVoiceGuard();
+        } else if (ev.error === "network") {
+          bar.textContent = "Speech recognition offline (Wi-Fi issue). Shout-volume backup is still active!";
+        }
+      };
+
+      guardRecognition.onend = () => {
+        if (voiceGuardActive) {
+          setTimeout(() => {
+            if (voiceGuardActive) {
+              try { guardRecognition.start(); } catch (e) {}
+            }
+          }, 250);
+        }
+      };
+
+      try { guardRecognition.start(); } catch (e) {}
+    }
+
+    function startVoiceGuard() {
+      if (!safewords.length && !document.getElementById("screamSpikeToggle").checked) {
+        alert("Please register at least one safeword first.");
+        return;
+      }
+      voiceGuardActive = true;
+      updateGuardUI();
+      document.getElementById("voiceTranscriptBar").textContent = "Listening hands-free for your safewords...";
+      requestScreenWakeLock();
+      startVoiceGuardRecognition();
+      startMicMonitor();
+    }
+
+    function stopVoiceGuard() {
+      voiceGuardActive = false;
+      updateGuardUI();
+      releaseScreenWakeLock();
+      stopMicMonitor();
+      if (guardRecognition) {
+        try { guardRecognition.onend = null; guardRecognition.stop(); } catch (e) {}
+        guardRecognition = null;
+      }
+      document.getElementById("voiceTranscriptBar").textContent = "Microphone idle. Arm Voice Guard above to listen hands-free.";
+    }
+
+    document.getElementById("toggleVoiceGuardBtn").addEventListener("click", () => {
+      if (voiceGuardActive) stopVoiceGuard();
+      else startVoiceGuard();
+    });
+
+    document.getElementById("headerGuardPill").addEventListener("click", () => {
+      showScreen("sos");
+      document.querySelector('[data-sostab="safewords"]').click();
+    });
+
+    // Category filters
+    document.querySelectorAll(".cat-card").forEach(card => {
+      card.addEventListener("click", () => {
+        const cat = card.dataset.cat;
+        selectedCategory = selectedCategory === cat ? null : cat;
+        document.querySelectorAll(".cat-card").forEach(c => c.classList.toggle("selected", c.dataset.cat === selectedCategory));
+        renderLessons();
+      });
+    });
+
+    document.getElementById("resetFilterBtn").addEventListener("click", () => {
+      selectedCategory = null;
+      searchQuery = "";
+      document.getElementById("searchInput").value = "";
+      document.querySelectorAll(".cat-card").forEach(c => c.classList.remove("selected"));
+      renderLessons();
+    });
+
+    document.getElementById("searchInput").addEventListener("input", e => {
+      searchQuery = e.target.value;
+      renderLessons();
+    });
+
+    // Voice search
+    const voiceBtn = document.getElementById("voiceBtn");
+    voiceBtn.addEventListener("click", () => {
+      if (!SpeechRec) {
+        alert("Voice search requires Chrome or Edge at http://127.0.0.1:5000. Please type in the search box.");
+        return;
+      }
+      const rec = new SpeechRec();
+      rec.lang = "en-ZA";
+      voiceBtn.classList.add("listening");
+      voiceBtn.textContent = "Listening...";
+      rec.onresult = ev => {
+        const transcript = ev.results[0][0].transcript;
+        document.getElementById("searchInput").value = transcript;
+        searchQuery = transcript;
+        renderLessons();
+      };
+      rec.onend = () => {
+        voiceBtn.classList.remove("listening");
+        voiceBtn.textContent = "Voice";
+      };
+      rec.onerror = () => {
+        voiceBtn.classList.remove("listening");
+        voiceBtn.textContent = "Voice";
+      };
+      rec.start();
+    });
+
+    // Myth card interactions
+    document.getElementById("mythCard").addEventListener("click", e => {
+      if (e.target.tagName === "BUTTON") return;
+      mythFlipped = !mythFlipped;
+      renderMyth();
+    });
+    document.getElementById("prevMythBtn").addEventListener("click", () => {
+      mythIdx = (mythIdx - 1 + MYTHS.length) % MYTHS.length;
+      mythFlipped = false;
+      renderMyth();
+    });
+    document.getElementById("nextMythBtn").addEventListener("click", () => {
+      mythIdx = (mythIdx + 1) % MYTHS.length;
+      mythFlipped = false;
+      renderMyth();
+    });
+
+    // Bottom navigation & screen links
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => showScreen(btn.dataset.screen));
+    });
+    document.getElementById("backHomeBtn").addEventListener("click", () => showScreen("home"));
+    document.getElementById("openSosDirectBtn").addEventListener("click", () => showScreen("sos"));
+    document.getElementById("exitSosBtn").addEventListener("click", () => showScreen("home"));
+
+    // Hold-logo 1.2s secret trigger for SOS hub
+    const logoTrigger = document.getElementById("logoTrigger");
+    const ringCircle = document.getElementById("ringCircle");
+    let holdTimer = null;
+    let holdStart = 0;
+    const HOLD_MS = 1200;
+
+    function cancelHold() {
+      if (holdTimer) cancelAnimationFrame(holdTimer);
+      holdTimer = null;
+      ringCircle.style.strokeDashoffset = 100;
+    }
+
+    function stepHold(ts) {
+      const elapsed = ts - holdStart;
+      const pct = Math.min(elapsed / HOLD_MS, 1);
+      ringCircle.style.strokeDashoffset = 100 - pct * 100;
+      if (pct >= 1) {
+        cancelHold();
+        showScreen("sos");
+      } else {
+        holdTimer = requestAnimationFrame(stepHold);
+      }
+    }
+
+    logoTrigger.addEventListener("pointerdown", () => {
+      holdStart = performance.now();
+      holdTimer = requestAnimationFrame(stepHold);
+    });
+    logoTrigger.addEventListener("pointerup", cancelHold);
+    logoTrigger.addEventListener("pointerleave", cancelHold);
+    logoTrigger.addEventListener("pointercancel", cancelHold);
+
+    // SOS sub-tabs
+    document.querySelectorAll(".sos-tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        const target = tab.dataset.sostab;
+        document.querySelectorAll(".sos-tab").forEach(t => t.classList.toggle("active", t === tab));
+        ["help", "safewords", "plan", "fakecall"].forEach(name => {
+          document.getElementById("sos-tab-" + name).style.display = (name === target) ? "block" : "none";
+        });
+      });
+    });
+
+    // Safety plan memory wipe / export
+    function wipePlan() {
+      document.getElementById("safePersonInput").value = "";
+      document.getElementById("safePlaceInput").value = "";
+      document.getElementById("safeBagInput").value = "";
+    }
+    document.getElementById("wipePlanBtn").addEventListener("click", wipePlan);
+    document.getElementById("downloadPlanBtn").addEventListener("click", () => {
+      const text = [
+        "Personal Safety Notes",
+        "Trusted Contact: " + document.getElementById("safePersonInput").value,
+        "Safe Place: " + document.getElementById("safePlaceInput").value,
+        "Essentials: " + document.getElementById("safeBagInput").value
+      ].join("\n");
+      const blob = new Blob([text], { type: "text/plain" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "notes.txt";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    // Fake Call
+    let ringInterval = null;
+    let callTimerInterval = null;
+    let audioCtx = null;
+
+    function playRingTone() {
+      if (!speakerPermitted) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!audioCtx) audioCtx = new AudioCtx();
+        if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = 440;
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.5);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.5);
+      } catch (e) {}
+    }
+
+    function stopFakeCall() {
+      clearInterval(ringInterval);
+      clearInterval(callTimerInterval);
+      document.getElementById("fakeCallOverlay").classList.remove("active");
+      document.getElementById("answerCallBtn").style.display = "flex";
+    }
+
+    document.getElementById("startFakeCallBtn").addEventListener("click", () => {
+      const name = document.getElementById("callerNameInput").value.trim() || "Mom";
+      const delay = parseInt(document.getElementById("callerDelaySelect").value, 10) || 0;
+      setTimeout(() => {
+        document.getElementById("fakeCallerDisplay").textContent = name;
+        document.getElementById("fakeCallerInitial").textContent = name[0].toUpperCase();
+        document.getElementById("fakeCallStatus").textContent = "Incoming Mobile Call...";
+        document.getElementById("answerCallBtn").style.display = "flex";
+        document.getElementById("fakeCallOverlay").classList.add("active");
+        playRingTone();
+        ringInterval = setInterval(playRingTone, 1600);
+      }, delay);
+    });
+
+    document.getElementById("answerCallBtn").addEventListener("click", () => {
+      clearInterval(ringInterval);
+      document.getElementById("answerCallBtn").style.display = "none";
+      let secs = 0;
+      document.getElementById("fakeCallStatus").textContent = "00:00";
+      callTimerInterval = setInterval(() => {
+        secs++;
+        const m = String(Math.floor(secs / 60)).padStart(2, "0");
+        const s = String(secs % 60).padStart(2, "0");
+        document.getElementById("fakeCallStatus").textContent = `${m}:${s}`;
+      }, 1000);
+    });
+    document.getElementById("declineCallBtn").addEventListener("click", stopFakeCall);
+
+    // Language switcher
+    document.getElementById("langSelect").addEventListener("change", e => {
+      const t = TRANSLATIONS[e.target.value] || TRANSLATIONS.en;
+      document.getElementById("hdrSub").textContent = t.hdrSub;
+      document.getElementById("heroTitle").textContent = t.heroTitle;
+      document.getElementById("heroSub").textContent = t.heroSub;
+      document.getElementById("searchInput").placeholder = t.searchPlaceholder;
+      document.getElementById("lessonsHeading").textContent = t.lessonsHeading;
+      document.getElementById("navLearn").textContent = t.navLearn;
+      document.getElementById("navCheckin").textContent = t.navCheckin;
+      document.getElementById("navChat").textContent = t.navChat;
+      document.getElementById("navPrivacy").textContent = t.navPrivacy;
+    });
+
+    // Quick Exit
+    document.getElementById("quickExitBtn").addEventListener("click", () => {
+      stopVoiceGuard();
+      cancelEmergencyDispatch();
+      safewords = [];
+      wipePlan();
+      stopFakeCall();
+      document.getElementById("chatLog").innerHTML = "";
+      window.location.replace("https://www.google.com");
+    });
+
+    // Initial render
+    try { renderLessons(); } catch (e) {}
+    try { renderMyth(); } catch (e) {}
+    try { renderQuiz(); } catch (e) {}
+    try { renderSafewords(); } catch (e) {}
+    try { initChatWelcome(); } catch (e) {}
+    try { loadCapabilities(); } catch (e) {}
+  </script>
+</body>
+</html>
